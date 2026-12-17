@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guia Teresina–Maceió</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b6b45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#141816;--mute:#58605b;--line:#e1e5e2;--card:#f2f4f2;--sign:#0b6b45;--asph:#262a28;--yel:#ffc72c;--waze:#33ccff;--red:#c62f28;--f:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fc:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101311;--ink:#eef2ef;--mute:#a4ada7;--line:#29302c;--card:#1a1f1c;--asph:#2d3230}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101311;--ink:#eef2ef;--mute:#a4ada7;--line:#29302c;--card:#1a1f1c;--asph:#2d3230}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+.tb{display:flex;align-items:center;gap:10px;padding-block:10px 6px}
+.ttl{font:700 19px/1.1 var(--fc);letter-spacing:.2px;flex:1}
+.clock{font:700 22px/1 var(--fc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:99px;background:var(--card);font-size:13px;color:var(--mute);border:0}
+.chip i{width:8px;height:8px;border-radius:50%;background:#9aa39e;display:inline-block}
+.chip.ok i{background:#1fa35a}.chip.no i{background:var(--red)}.chip.sim{background:var(--yel);color:#1b1b1b}
+button.chip{cursor:pointer;min-height:36px;color:var(--ink);font-weight:600}
+#simbar{background:var(--yel);color:#1b1b1b}
+#simbar .wrap{padding-block:10px;display:grid;gap:8px}
+#simbar label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;font-weight:600}
+#simbar input[type=range]{width:100%;height:36px;accent-color:#1b1b1b}
+#simbar .sb{display:flex;flex-wrap:wrap;gap:8px}
+#simbar button{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid #1b1b1b;background:transparent;font-weight:700;cursor:pointer}
+</style>
+<header>
+  <div class="wrap">
+    <div class="tb"><span class="ttl">Teresina → Maceió</span><span class="clock" id="clock">--:--</span></div>
+    <div class="chips">
+      <span class="chip" id="cGps"><i></i>GPS</span>
+      <span class="chip" id="cNet"><i></i>Internet</span>
+      <button class="chip" id="cSim" data-a="sim">Testar o guia</button>
+      <button class="chip" id="cWake" data-a="wake">Manter tela ligada</button>
+    </div>
+  </div>
+</header>
+<div id="simbar" hidden>
+  <div class="wrap">
+    <label for="simkm">Posição <input type="range" id="simkm" min="0" max="1138" step="1" value="0"><span id="simkmv">km 0</span></label>
+    <label for="simdel">Atraso <input type="range" id="simdel" min="-30" max="120" step="5" value="0"><span id="simdelv">0 min</span></label>
+    <div class="sb"><button data-a="simprev">◀ Parada anterior</button><button data-a="simnext">Próxima parada ▶</button><button data-a="sim">Sair do teste</button></div>
+  </div>
+</div>
+
+<style>
+main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.view{padding-top:14px}
+h2{font:700 24px/1.1 var(--fc);margin:22px 0 10px}
+h3{font:600 17px/1.3 var(--f);margin:0 0 6px}
+.sm{font-size:14px;color:var(--mute)}
+.sign{background:var(--sign);color:#fff;border-radius:18px;padding:6px;box-shadow:0 8px 0 -2px rgba(0,0,0,.12)}
+.sign .in{border:2.5px solid #fff;border-radius:13px;padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
+.sg-top{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;opacity:.95}
+.shield{display:inline-grid;place-items:center;width:42px;height:46px;background:#fff;color:#111;border-radius:6px 6px 20px 20px;font:700 13px/1.05 var(--fc);text-align:center;flex:none}
+.sg-city{grid-column:1/-1;font:700 clamp(40px,11vw,54px)/1 var(--fc);margin-top:6px}
+.sg-name{grid-column:1/-1;font-size:18px;font-weight:600;line-height:1.25}
+.sg-big{font:700 clamp(46px,14vw,64px)/.95 var(--fc);margin-top:10px}
+.sg-big small{font-size:22px;margin-left:4px}
+.sg-eta{text-align:right;font-size:15px;line-height:1.3;padding-bottom:4px}
+.sg-eta b{display:block;font:700 26px/1.05 var(--fc)}
+.pill{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:#fff;color:#0b4a31;font-size:13px;font-weight:700}
+.pill.late{background:var(--yel);color:#1b1b1b}.pill.early{background:#d9f3e5;color:#0b4a31}
+.road{position:relative;margin:34px 4px 40px;height:40px;background:var(--asph);border-radius:8px}
+.road::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,var(--yel) 0 14px,transparent 14px 26px)}
+.road .done{position:absolute;left:0;top:0;bottom:0;border-radius:8px 0 0 8px;background:rgba(255,199,44,.22)}
+.mk{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid var(--asph)}
+.mk.ok{background:var(--yel)}
+.mk span{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--mute);font-weight:600}
+.mk.lo span{top:-24px}
+.mk.first span{left:0;transform:none}.mk.end span{left:auto;right:0;transform:none}
+.car{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--waze);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;z-index:2}
+.car svg{width:16px;height:16px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px}
+.where{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.where .ic{width:40px;height:40px;border-radius:50%;background:var(--waze);display:grid;place-items:center;color:#06303d}
+.where .ic.est{background:transparent;border:3px dashed var(--waze)}
+.where .ic svg{width:20px;height:20px}
+.where b{display:block;font:700 22px/1.15 var(--fc)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;text-align:center;line-height:1.15}
+.bt.full{grid-column:1/-1}
+.bt.wz{background:var(--waze);border-color:var(--waze);color:#06303d}
+.bt.go{background:var(--asph);border-color:var(--asph);color:#fff}
+.bt.gh{border-style:dashed}
+.bt svg{width:20px;height:20px;flex:none}
+.al{border-radius:14px;padding:12px 14px;margin-top:12px;background:#fff1cf;color:#3f2c00;font-weight:500}
+.al.red{background:#fde1de;color:#5a1310}.al.info{background:#dff4fb;color:#06303d}
+.al .acts{margin-top:10px}
+.todo{list-style:none;margin:6px 0 0;padding:0}
+.todo label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.todo input{width:24px;height:24px;accent-color:var(--sign);flex:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:10px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.tel{font-weight:700;text-decoration:underline}
+.alt{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.alt .acts{grid-template-columns:1fr 1fr}
+.alt .bt{min-height:46px;font-size:15px}
+.nxt{list-style:none;margin:0;padding:0}
+.nxt li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.nxt li:first-child{border-top:0}
+.nxt .t{font:700 20px/1 var(--fc)}
+.k{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.k svg{width:16px;height:16px}
+.k.fuel{background:var(--sign)}.k.meal{background:#d9711a}.k.hotel{background:#3d5a99}.k.start,.k.end{background:var(--asph)}
+</style>
+<main>
+<div class="wrap">
+<section class="view" id="v-agora">
+  <p class="sm">Carregando o guia…</p>
+</section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);padding:5px;border-radius:14px}
+.seg button{min-height:48px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--asph);color:#fff}
+.stp{border-bottom:1px solid var(--line)}
+.stp>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:58px auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 2px;cursor:pointer}
+.stp>button:focus-visible{outline:3px solid var(--yel)}
+.stp .t{font:700 22px/1 var(--fc)}
+.stp .t small{display:block;font:500 12px/1.2 var(--f);color:var(--mute);margin-top:3px}
+.stp b{display:block;font-size:17px;line-height:1.2}
+.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card);color:var(--mute);white-space:nowrap}
+.st.feito{background:#d9f3e5;color:#0b4a31}.st.aqui{background:var(--yel);color:#1b1b1b}.st.prox{background:var(--waze);color:#06303d}
+.stp .det{padding:0 2px 16px}
+.stp.on>button{padding-bottom:8px}
+</style>
+<section class="view" id="v-roteiro" hidden>
+  <p class="sm">Roteiro dia a dia.</p>
+</section>
+
+<style>
+#map{width:100%;margin-top:8px;background:var(--card);border-radius:16px;overflow:hidden}
+#map svg{display:block;width:100%;height:auto}
+#map text{font:600 12px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+#map text.st8{font-weight:500;fill:var(--mute);font-size:11px}
+#map .uf{font:700 22px var(--fc);fill:var(--mute);opacity:.35;stroke:none}
+#map circle.s{cursor:pointer}
+</style>
+<section class="view" id="v-mapa" hidden>
+  <p class="sm">Mapa esquemático da rota.</p>
+</section>
+
+<style>
+.inp{display:grid;gap:8px}
+.inp input{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px}
+.sos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sos a{display:grid;place-items:center;min-height:64px;border-radius:14px;background:var(--red);color:#fff;text-decoration:none;font:700 24px/1 var(--fc);text-align:center}
+.sos a small{display:block;font:500 12px/1.2 var(--f)}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{padding:10px 0;border-top:1px solid var(--line)}
+.lst li:first-child{border-top:0}
+.foot{font-size:13px;color:var(--mute);margin:26px 0 8px}
+</style>
+<section class="view" id="v-infos" hidden>
+  <p class="sm">Informações úteis.</p>
+</section>
+</div>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--asph);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{min-height:62px;border:0;background:transparent;color:#cfd6d2;font-weight:600;font-size:14px;cursor:pointer;display:grid;place-items:center;gap:2px;padding:6px 0}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--yel)}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,520px);background:#111;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;z-index:9;display:none}
+</style>
+<nav aria-label="Seções do guia">
+  <div class="wrap">
+    <button data-a="tab" data-t="agora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Agora</button>
+    <button data-a="tab" data-t="roteiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="4" cy="18" r="1.4"/></svg>Roteiro</button>
+    <button data-a="tab" data-t="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+    <button data-a="tab" data-t="infos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</button>
+  </div>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- dados da viagem ---------- */
+const D1='2026-12-17',D2='2026-12-18';
+const T=(d,h)=>{const[y,m,dd]=d.split('-').map(Number),[H,M]=h.split(':').map(Number);return new Date(y,m-1,dd,H,M).getTime()};
+const S=[
+ {id:'ter',city:'Teresina',name:'Saída de casa',label:'Partida',kind:'start',km:0,lat:-5.0892,lng:-42.8019,arr:null,dep:[D1,'05:00'],road:'316',
+  todo:['Tanque cheio num posto BR ou Shell','Bebê na cadeirinha (pode ir dormindo)','Mapas offline baixados','Bolsa da bebê à mão'],
+  note:'Começa a clarear por volta das 5h15. O trecho até Demerval Lobão é duplicado.'},
+ {id:'val',city:'Valença do Piauí',name:'Padaria Nova Brasil',label:'Café da manhã',kind:'meal',km:216,lat:-6.4052211,lng:-41.7369584,arr:[D1,'07:50'],dep:[D1,'08:20'],road:'316',
+  addr:'R. Epaminondas Nogueira, 909, Centro',hours:'Abre às 6h',tel:'(89) 99420-4066',todo:['Café da manhã','Troca de fralda'],
+  note:'Fica no centro, a poucos minutos da BR-316.'},
+ {id:'pic',city:'Picos',name:'Posto Shell',label:'Abastecer',kind:'fuel',km:318,lat:-7.0785705,lng:-41.4385011,arr:[D1,'09:45'],dep:[D1,'10:00'],road:'316',
+  addr:'Av. Senador Helvídio Nunes, 3219, Junco',hours:'24h',todo:['Completar o tanque','Banheiro','Pedir a nota fiscal'],
+  note:'Na saída de Picos, sentido Araripina. Confira a bandeira Shell na bomba.',
+  alt:[{name:'Posto Líder (Petrobras)',addr:'Av. Senador Helvídio Nunes, 1251, Centro',hours:'24h',tel:'(89) 3422-9211',lat:-7.0809499,lng:-41.457689}]},
+ {id:'ara',city:'Araripina',name:'Bom Gourmet',label:'Almoço',kind:'meal',km:447,lat:-7.57697,lng:-40.49912,arr:[D1,'11:40'],dep:[D1,'12:40'],road:'316',
+  addr:'R. 15 de Novembro, 148, Centro',hours:'9h às 15h',todo:['Almoço (self-service)','Troca de fralda'],
+  note:'Self-service: mais rápido e com opções para a bebê.',
+  alt:[{name:'Portal da Cidade (à la carte)',addr:'Av. Florentino Alves Batista',hours:'Abre às 11h',lat:-7.57599,lng:-40.50808},
+       {name:'Posto Petrobras (completar o tanque)',addr:'R. Joaquim Alves de Castro, 187',hours:'7h às 22h',tel:'(87) 99126-0111',lat:-7.5771712,lng:-40.5007721}]},
+ {id:'sal',city:'Salgueiro',name:'Posto Petrobras',label:'Abastecer',kind:'fuel',km:620,lat:-8.0624012,lng:-39.1237934,arr:[D1,'15:00'],dep:[D1,'15:25'],road:'232',
+  addr:'Av. Cel. Veremundo Soares, 1640, Centro (BR-232)',hours:'7h às 22h',tel:'(87) 3871-0770',todo:['Abastecer','Lanche','Troca de fralda'],
+  note:'Tem restaurante e conveniência.',
+  alt:[{name:'Posto Shell',addr:'R. Joaquim de Sá Araújo, 881',hours:'6h às 23h',lat:-8.0599153,lng:-39.1170683}]},
+ {id:'hot',city:'Serra Talhada',name:'Felipe Hotel',label:'Pernoite',kind:'hotel',km:719,lat:-7.9819993,lng:-38.2982214,arr:[D1,'16:45'],dep:[D2,'07:00'],road:'232',
+  addr:'Av. João Gomes de Lucena, 2179, São Cristóvão',hours:'Recepção 24h',tel:'(87) 98835-6917',
+  todo:['Check-in e berço','Jantar no Shopping Serra Talhada','Confirmar o horário do café','Café da manhã (~6h15)'],
+  note:'O pôr do sol é por volta das 17h45. A saída de sexta é às 7h.',
+  alt:[{name:'Ibis Serra Talhada (se lotado)',addr:'Av. Adriano Duque de Godoy Sousa, 01',tel:'(87) 98831-0101',lat:-7.9839666,lng:-38.2990761}]},
+ {id:'arc',city:'Arcoverde',name:'Posto BR Cruzeiro do Sul',label:'Abastecer',kind:'fuel',km:876,lat:-8.4304628,lng:-37.0643074,arr:[D2,'09:00'],dep:[D2,'09:20'],road:'232',
+  addr:'Trevo da BR-232 com a BR-424 (entrada para Garanhuns)',hours:'24h',todo:['Abastecer','Banheiro','Lanche'],
+  note:'Restaurante e banheiros bem avaliados.',
+  alt:[{name:'Posto BR Cruzeiro IV (ao lado)',addr:'Av. Osvaldo Cruz, 1740',hours:'24h',tel:'(87) 3822-3940',lat:-8.4302679,lng:-37.0645381}]},
+ {id:'gar',city:'Garanhuns',name:'J. Cruzeiro Restaurante',label:'Almoço',kind:'meal',km:965,lat:-8.88542,lng:-36.48895,arr:[D2,'10:35'],dep:[D2,'11:25'],road:'424',
+  addr:'R. Cleto Campêlo, 192, Heliópolis',hours:'Abre às 8h',tel:'(87) 98860-0018',todo:['Ligar antes para confirmar o almoço às 10h30','Almoço','Troca de fralda'],
+  note:'Se só servirem a partir das 11h, a chegada em Maceió passa para cerca de 14h10.',
+  alt:[{name:'O Relojoeiro (a partir das 11h)',addr:'Av. Euclides Dourado, 277, Garanhuns - PE',q:1},
+       {name:'Cantinho da Macaxeira (a partir das 11h)',addr:'Av. Euclides Dourado, 296, Garanhuns - PE',q:1}]},
+ {id:'mac',city:'Maceió',name:'Chegada',label:'Chegada',kind:'end',km:1138,lat:-9.6658,lng:-35.7353,arr:[D2,'13:45'],dep:null,road:'',
+  todo:[],note:'Coloque o endereço de destino em Infos para o Waze levar até a porta.'}
+];
+S.forEach(s=>{s.a=s.arr?T(s.arr[0],s.arr[1]):null;s.d=s.dep?T(s.dep[0],s.dep[1]):null});
+const HOT=5,LAST=S.length-1,TOTAL=1138,R=1.5,SUNSET=T(D1,'17:45'),LIM=T(D2,'14:00');
+const TOWNS=[['Teresina',-5.0892,-42.8019],['Demerval Lobão',-5.3575,-42.6772],['Valença do Piauí',-6.4067,-41.7458],['Picos',-7.0769,-41.4669],
+ ['Marcolândia',-7.4417,-40.66],['Araripina',-7.5764,-40.4981],['Trindade',-7.7594,-40.2681],['Ouricuri',-7.8828,-40.0819],['Parnamirim',-8.0906,-39.5786],
+ ['Salgueiro',-8.0742,-39.1197],['Serra Talhada',-7.9858,-38.2958],['Custódia',-8.0875,-37.6431],['Sertânia',-8.0731,-37.2681],['Arcoverde',-8.4189,-37.0539],
+ ['Garanhuns',-8.8828,-36.4969],['Maceió',-9.6658,-35.7353]];
+const INS={val:['Demerval Lobão'],pic:['Picos'],ara:['Marcolândia'],sal:['Trindade','Ouricuri','Parnamirim'],arc:['Custódia','Sertânia']};
+const SOS=[['191','PRF'],['192','SAMU'],['193','Bombeiros'],['190','Polícia']];
+
+/* ---------- utilidades ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dur=min=>{min=Math.round(Math.abs(min));const h=Math.floor(min/60),m=min%60;return h?h+'h'+(m?p2(m):''):m+' min'};
+const fk=k=>Math.round(k).toLocaleString('pt-BR');
+const rad=x=>x*Math.PI/180;
+const hav=(a,b)=>{const dl=rad(b.lat-a.lat),dg=rad(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(q))};
+const CX=111.32*Math.cos(rad(7.5));
+const xy=(lat,lng)=>[lng*CX,lat*110.57];
+const wz=o=>o.q?'https://waze.com/ul?q='+encodeURIComponent(o.addr)+'&navigate=yes':'https://waze.com/ul?ll='+o.lat+'%2C'+o.lng+'&navigate=yes&zoom=17';
+const gm=o=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+(o.q?encodeURIComponent(o.addr):o.lat+'%2C'+o.lng);
+const tel=t=>t?'<a class="tel" href="tel:+55'+t.replace(/\D/g,'')+'">'+esc(t)+'</a>':'';
+const IC={
+ fuel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>',
+ meal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2.5 1.5-3 5-3 8h3"/></svg>',
+ hotel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.8"/></svg>',
+ start:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>',
+ car:'<svg viewBox="0 0 24 24" fill="#06303d"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.3 0h9.4l-1.1-3H8.4z"/></svg>',
+ wz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 13a8 8 0 1 1 3.2 6.4L4 20z"/><circle cx="9.5" cy="11" r=".9" fill="currentColor"/><circle cx="14.5" cy="11" r=".9" fill="currentColor"/><path d="M9.5 14.5c1.4 1.2 3.6 1.2 5 0"/></svg>'
+};
+IC.end=IC.start;
+
+/* ---------- traçado aproximado da rota (para posição e mapa) ---------- */
+const TW=Object.fromEntries(TOWNS.map(t=>[t[0],{lat:t[1],lng:t[2]}]));
+const V=[];
+S.forEach((s,i)=>{
+  if(!i){V.push({lat:s.lat,lng:s.lng,km:0});return}
+  const pv=S[i-1],pts=[{lat:pv.lat,lng:pv.lng},...(INS[s.id]||[]).map(n=>TW[n]),{lat:s.lat,lng:s.lng}],cum=[0];
+  for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+hav(pts[k-1],pts[k]));
+  const tot=cum[cum.length-1]||1;
+  for(let k=1;k<pts.length;k++)V.push({lat:pts[k].lat,lng:pts[k].lng,km:pv.km+cum[k]/tot*(s.km-pv.km)});
+});
+function project(lat,lng){
+  const p=xy(lat,lng);let best={off:1e9,km:0};
+  for(let i=0;i<V.length-1;i++){
+    const a=xy(V[i].lat,V[i].lng),b=xy(V[i+1].lat,V[i+1].lng),dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
+    let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));
+    const off=Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dy));
+    if(off<best.off)best={off,km:V[i].km+t*(V[i+1].km-V[i].km)};
+  }
+  return best;
+}
+function ptAt(km){
+  for(let i=0;i<V.length-1;i++)if(km<=V[i+1].km){const t=(km-V[i].km)/((V[i+1].km-V[i].km)||1);return{lat:V[i].lat+t*(V[i+1].lat-V[i].lat),lng:V[i].lng+t*(V[i+1].lng-V[i].lng)}}
+  return{lat:V[V.length-1].lat,lng:V[V.length-1].lng};
+}
+const spd=i=>(S[i+1].km-S[i].km)/(S[i+1].a-S[i].d);
+function planAt(km){
+  for(let i=0;i<LAST;i++){const a=S[i],b=S[i+1];if(km<=b.km){if(km<=a.km)return a.a??a.d;return a.d+(km-a.km)/(b.km-a.km)*(b.a-a.d)}}
+  return S[LAST].a;
+}
+function kmAtPlan(t){
+  if(t<=S[0].d)return 0;
+  for(let i=0;i<LAST;i++){const a=S[i],b=S[i+1];if(t<=a.d)return a.km;if(t<=b.a)return a.km+(t-a.d)/(b.a-a.d)*(b.km-a.km)}
+  return TOTAL;
+}
+
+/* ---------- estado ---------- */
+const KEY='guia-teresina-maceio-v1';
+let st={done:-1,at:true,arrT:{},depT:{},checks:{},dest:'',sim:{on:false,km:0,delay:0},day:1,open:'',sel:-1,gpsWanted:false};
+const gps={status:'off',pos:null,watch:null,passed:-1};
+let tab='agora',resetArm=false,toastT=0,wl=null;
+const EMB=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')st={...st,...j,sim:{...st.sim,...(j.sim||{})}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const now=()=>st.sim.on?planAt(st.sim.km)+st.sim.delay*6e4:Date.now();
+function cur(){
+  if(!st.sim.on)return{done:st.done,at:st.at};
+  const k=st.sim.km;let done=-1,at=false;
+  for(let i=0;i<S.length;i++){if(Math.abs(S[i].km-k)<=R){at=true;done=i-1;break}if(S[i].km<k)done=i}
+  return{done,at};
+}
+const tgOf=c=>Math.min(c.done+1,LAST);
+function pos(c){
+  const tg=tgOf(c);
+  if(st.sim.on){const p=ptAt(st.sim.km);return{km:st.sim.km,...p,src:'sim',off:0}}
+  if(gps.pos&&Date.now()-gps.pos.t<18e4){const pr=project(gps.pos.lat,gps.pos.lng);return{km:pr.km,lat:gps.pos.lat,lng:gps.pos.lng,src:'gps',off:pr.off,acc:gps.pos.acc}}
+  if(c.at||c.done<0){const s=S[tg];return{km:s.km,lat:s.lat,lng:s.lng,src:'parada',off:0}}
+  const pv=S[c.done],dt=st.depT[pv.id],n=now(),raw=dt?pv.km+(n-dt)*spd(c.done):kmAtPlan(n);
+  const km=Math.max(pv.km,Math.min(raw,S[tg].km-0.5)),p=ptAt(km);
+  return{km,...p,src:dt?'est':'plano',off:0,reach:raw>=S[tg].km,dt};
+}
+function depAfter(j,arr){const s=S[j];if(j===LAST)return arr;if(j===HOT)return Math.max(arr+30*6e4,s.d);if(!j)return Math.max(arr,s.d);return arr+(s.d-s.a)}
+function etas(c,p,n){
+  const tg=tgOf(c),e={};let dep;
+  if(c.at){const a=st.sim.on?n:(st.arrT[S[tg].id]||n);e[tg]=tg?a:null;dep=Math.max(n,depAfter(tg,tg?a:n))}
+  else{e[tg]=n+Math.max(0,S[tg].km-p.km)/spd(tg-1);dep=depAfter(tg,e[tg])}
+  for(let j=tg+1;j<=LAST;j++){e[j]=dep+(S[j].a-S[j-1].d);dep=depAfter(j,e[j])}
+  return{e,tg};
+}
+function near(p){let b=null;for(const t of TOWNS){const d=hav(p,{lat:t[1],lng:t[2]});if(!b||d<b.d)b={n:t[0],d}}return b}
+function status(delay){const m=Math.round(delay/6e4);if(m>10)return['late','atrasado '+dur(m)];if(m<-10)return['early','adiantado '+dur(m)];return['','no horário']}
+
+/* ---------- partes reutilizáveis ---------- */
+function details(s,i){
+  const ck=(s.todo||[]).map((t,k)=>{const key=s.id+':'+k;return'<li><label><input type="checkbox" data-c="'+key+'"'+(st.checks[key]?' checked':'')+'>'+esc(t)+'</label></li>'}).join('');
+  const kv=[s.addr&&['Endereço',esc(s.addr)],s.hours&&['Horário',esc(s.hours)],s.tel&&['Telefone',tel(s.tel)]].filter(Boolean).map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('');
+  const alts=(s.alt||[]).map(a=>'<div class="alt"><h3>'+esc(a.name)+'</h3><p class="sm" style="margin:0">'+esc(a.addr)+(a.hours?' · '+esc(a.hours):'')+(a.tel?' · '+tel(a.tel):'')+'</p><div class="acts"><a class="bt wz" href="'+wz(a)+'" target="_blank" rel="noopener">'+IC.wz+'Waze</a><a class="bt" href="'+gm(a)+'" target="_blank" rel="noopener">Google Maps</a></div></div>').join('');
+  return (ck?'<ul class="todo">'+ck+'</ul>':'')+(kv?'<dl class="kv">'+kv+'</dl>':'')+(s.note?'<p class="sm" style="margin:10px 0 0">'+esc(s.note)+'</p>':'')+alts;
+}
+function dest(s){if(s.id==='mac'&&st.dest.trim())return{q:1,addr:st.dest.trim()+(/macei/i.test(st.dest)?'':', Maceió - AL')};return s}
+function roadStrip(c,p){
+  const day=(c.done>=HOT||(c.done===HOT-1&&c.at&&now()>=T(D2,'00:00')))?2:1;
+  const ids=day===1?[0,1,2,3,4,5]:[5,6,7,8],a=S[ids[0]].km,b=S[ids[ids.length-1]].km,pc=k=>Math.max(0,Math.min(100,(k-a)/(b-a)*100));
+  const short={'Valença do Piauí':'Valença','Serra Talhada':'S. Talhada'};
+  const mks=ids.map((i,n)=>'<div class="mk'+(i<=c.done||(c.at&&i===tgOf(c))?' ok':'')+(n%2?' lo':'')+(n?'':' first')+(n===ids.length-1?' end':'')+'" style="left:'+pc(S[i].km)+'%"><span>'+esc(short[S[i].city]||S[i].city)+'</span></div>').join('');
+  return'<p class="sm" style="margin:18px 0 0">Dia '+day+' · '+(day===1?'quinta, 17/12 · 719 km':'sexta, 18/12 · 419 km')+'</p><div class="road" aria-hidden="true"><div class="done" style="width:'+pc(p.km)+'%"></div>'+mks+'<div class="car" style="left:'+pc(p.km)+'%">'+IC.car+'</div></div>';
+}
+function alerts(c,p,E){
+  const tg=E.tg,out=[];
+  if(tg<HOT||(tg===HOT&&!c.at)){
+    const late=(E.e[HOT]-SUNSET)/6e4;
+    if(late>0)out.push('<div class="al red"><b>Chegada prevista em Serra Talhada às '+hm(E.e[HOT])+', depois do pôr do sol (~17h45).</b> '+(tg<=4?'Plano B: durmam em Salgueiro e saiam às 6h na sexta; a chegada em Maceió fica perto das 14h.<div class="acts"><a class="bt full" href="'+wz({q:1,addr:'Hotel, Salgueiro - PE'})+'" target="_blank" rel="noopener">Procurar hotel em Salgueiro no Waze</a></div>':'Dirijam com atenção redobrada: há animais soltos na pista à noite.')+'</div>');
+    else if(late>-30)out.push('<div class="al"><b>Chegada prevista em Serra Talhada às '+hm(E.e[HOT])+'</b>, perto do pôr do sol (~17h45). Encurtem as próximas paradas.</div>');
+  }
+  if((tg>HOT||(tg===HOT&&c.at))&&tg<LAST&&E.e[LAST]>LIM)out.push('<div class="al">Chegada prevista em Maceió às <b>'+hm(E.e[LAST])+'</b>, depois das 14h.</div>');
+  if(!c.at&&p.reach)out.push('<div class="al info">Pelo horário, vocês já devem estar chegando em <b>'+esc(S[tg].city)+'</b>. Chegaram?<div class="acts"><button class="bt go full" data-a="arr">Sim, cheguei</button></div></div>');
+  if(p.src==='gps'&&!c.at&&gps.passed===tg){
+    const past=S.filter((x,i)=>i>=tg&&x.km<p.km-R),ahead=S.find(x=>x.km>=p.km-R)||S[LAST];
+    out.push('<div class="al info">Pelo GPS, vocês já passaram de <b>'+past.map(x=>esc(x.city)).join(', ')+'</b>'+(past.some(x=>x.kind==='fuel')?'. Se não abasteceram lá, confiram o tanque':'')+'.<div class="acts"><button class="bt go" data-a="skip">Seguir para '+esc(ahead.city)+'</button><a class="bt wz" href="'+wz(S[tg])+'" target="_blank" rel="noopener">'+IC.wz+'Voltar a '+esc(S[tg].city)+'</a></div></div>');
+  }
+  if(p.src==='gps'&&p.off>30)out.push('<div class="al">Você parece estar fora da rota planejada (≈ '+fk(p.off)+' km da estrada). O Waze leva de volta.</div>');
+  return out.join('');
+}
+
+/* ---------- tela Agora ---------- */
+function vAgora(){
+  const c=cur(),n=now(),p=pos(c),E=etas(c,p,n),tg=E.tg,s=S[tg],nx=S[Math.min(tg+1,LAST)],D=dest(s),NX=dest(nx);
+  let lab,city,name,big,eta='',acts;
+  const road='<span class="shield">BR<br>'+(s.road||nx.road||'101')+'</span>';
+  if(c.at&&!tg){
+    lab='Ponto de partida';city='Teresina';name='Saída às 05:00 · 1º destino: '+nx.city+' (216 km)';
+    big=n<s.d?'<small style="margin:0 6px 0 0">em</small>'+dur((s.d-n)/6e4):'Hora de sair';
+    eta=n<s.d?'<b>05:00</b>'+(n<T(D1,'00:00')?'amanhã, 17/12':'quinta, 17/12'):'';
+    acts='<button class="bt go full" data-a="dep">Saindo agora</button><a class="bt wz" href="'+wz(NX)+'" target="_blank" rel="noopener">'+IC.wz+'Waze até '+esc(nx.city)+'</a><a class="bt" href="'+gm(NX)+'" target="_blank" rel="noopener">Google Maps</a>';
+  }else if(c.at&&tg===HOT){
+    const morning=n>=T(D2,'00:00');
+    lab='Pernoite';city=s.city;name=s.name+' · saída sexta às 07:00';
+    big=morning?(n<s.d?'<small style="margin:0 6px 0 0">sair em</small>'+dur((s.d-n)/6e4):'Hora de sair'):'Boa noite';
+    eta='<b>06:15</b>café da manhã';
+    acts='<button class="bt go full" data-a="dep">Saindo → '+esc(nx.city)+'</button><a class="bt wz" href="'+wz(NX)+'" target="_blank" rel="noopener">'+IC.wz+'Waze até '+esc(nx.city)+'</a><button class="bt gh" data-a="undo">Desfazer chegada</button>';
+  }else if(c.at&&tg===LAST){
+    lab='Destino final';city='Maceió';name='Vocês chegaram! Boa estadia.';big='1.138 km';
+    eta='<b>'+hm(st.sim.on?n:(st.arrT.mac||n))+'</b>chegada';
+    acts='<a class="bt wz" href="'+wz(D)+'" target="_blank" rel="noopener">'+IC.wz+'Waze até o endereço</a><button class="bt gh" data-a="undo">Desfazer chegada</button>';
+  }else if(c.at){
+    const out=depAfter(tg,st.sim.on?n:(st.arrT[s.id]||n));
+    lab='Você está em';city=s.city;name=s.label+' · '+s.name;
+    big='<small style="margin:0 6px 0 0">sair às</small>'+hm(Math.max(out,n));
+    eta='<b>'+fk(nx.km-s.km)+' km</b>até '+esc(nx.city);
+    acts='<button class="bt go full" data-a="dep">Saindo → '+esc(nx.city)+'</button><a class="bt wz" href="'+wz(NX)+'" target="_blank" rel="noopener">'+IC.wz+'Waze até '+esc(nx.city)+'</a><button class="bt gh" data-a="undo">Desfazer chegada</button>';
+  }else{
+    const[cl,tx]=status(E.e[tg]-s.a);
+    lab='Próximo destino';city=s.city;name=s.label+' · '+s.name;
+    const passed=p.km>s.km+1;
+    big=passed?'Já passou':fk(Math.max(0,s.km-p.km))+'<small>km</small>';
+    eta=passed?'':'chega ~<b>'+hm(E.e[tg])+'</b><span class="pill '+cl+'">'+tx+'</span><br><span style="opacity:.85">plano '+hm(s.a)+'</span>';
+    acts='<a class="bt wz full" href="'+wz(D)+'" target="_blank" rel="noopener">'+IC.wz+'Abrir no Waze</a><a class="bt" href="'+gm(D)+'" target="_blank" rel="noopener">Google Maps</a><button class="bt go" data-a="arr">Cheguei</button>';
+  }
+  const nr=near(p);
+  let where;
+  if(c.at||p.src==='parada')where='Em '+s.city;
+  else if(p.off>30)where='Fora da rota planejada';
+  else if(nr&&nr.d<4)where='Em '+nr.n;
+  else if(nr&&nr.d<15)where='Perto de '+nr.n;
+  else where='Entre '+S[c.done].city+' e '+s.city;
+  const sub='km '+fk(p.km)+' de 1.138'+(!c.at&&c.done>=0?' · '+fk(p.km-S[c.done].km)+' km depois de '+esc(S[c.done].city):'');
+  const src={sim:'Posição de teste (simulação)',gps:'GPS ativo'+(p.acc?' (±'+fk(p.acc)+' m)':''),est:'Estimativa: saíram de '+esc(S[c.done]?.city)+' às '+(p.dt?hm(p.dt):'')+', na velocidade planejada',plano:'Estimativa pelo horário planejado. Toque em “Saindo” nas paradas para o guia acompanhar melhor.',parada:tg?'Marcado por você':'Ponto de partida'}[p.src];
+  const gpsLine=st.sim.on||p.src==='gps'?'':(gps.status==='bloqueado'?(EMB?'<p class="sm" style="margin:8px 0 0">O app do Claude não libera o GPS para páginas. Aqui a posição é estimada; o Waze mostra a posição exata.</p>':'<p class="sm" style="margin:8px 0 0">A localização foi negada. Libere a localização para este site nas configurações do navegador e toque abaixo.</p><button class="bt wz full" style="margin-top:10px" data-a="gps">Tentar de novo</button>'):(gps.status==='off'?'<button class="bt wz full" style="margin-top:10px" data-a="gps">'+IC.pin+'Ativar GPS</button>':'<p class="sm" style="margin:8px 0 0">GPS: '+esc(gps.status)+'</p>'));
+  const later=[];for(let j=tg+1;j<=Math.min(tg+3,LAST);j++)later.push('<li><span class="t">'+hm(E.e[j])+'</span><span><b>'+esc(S[j].city)+'</b><br><span class="sm">'+esc(S[j].label+' · '+S[j].name)+'</span></span><span class="k '+S[j].kind+'">'+IC[S[j].kind]+'</span></li>');
+  $('v-agora').innerHTML=
+    '<div class="sign"><div class="in"><div class="sg-top">'+road+'<span>'+lab+'</span></div><div class="sg-city">'+esc(city)+'</div><div class="sg-name">'+esc(name)+'</div><div class="sg-big">'+big+'</div><div class="sg-eta">'+eta+'</div></div></div>'
+    +roadStrip(c,p)
+    +'<div class="card where"><span class="ic'+(p.src==='gps'||p.src==='sim'?'':' est')+'">'+IC.pin+'</span><div><span class="sm">Onde estou</span><b>'+esc(where)+'</b><span class="sm">'+sub+'</span><p class="sm" style="margin:6px 0 0">'+src+'</p>'+gpsLine+'</div></div>'
+    +'<div class="acts">'+acts+'</div>'
+    +alerts(c,p,E)
+    +'<div class="card"><h3>'+(c.at?'O que fazer aqui':'Ao chegar em '+esc(s.city))+'</h3>'+details(s,tg)+'</div>'
+    +(later.length?'<div class="card"><h3>Depois</h3><ul class="nxt">'+later.join('')+'</ul></div>':'');
+}
+
+/* ---------- tela Roteiro ---------- */
+function vRoteiro(){
+  const c=cur(),n=now(),p=pos(c),E=etas(c,p,n),tg=E.tg,d=st.day;
+  const ids=d===1?[0,1,2,3,4,5]:[5,6,7,8];
+  const rows=ids.map(i=>{
+    const s=S[i],key=s.id+d,open=st.open===key,isOut=(d===2&&i===HOT)||i===0;
+    let cl='',tx='';
+    if(i<=c.done||(d===1&&i===HOT&&c.at&&tg===HOT)){cl='feito';tx='feito'}
+    else if(i===tg){cl=c.at?'aqui':'prox';tx=c.at?'você está aqui':'próximo'}
+    else if(E.e[i]){tx='prev. '+hm(isOut?Math.max(E.e[i],s.d):E.e[i])}
+    if(d===2&&i===HOT){cl=c.done>=HOT?'feito':(c.at&&tg===HOT?'aqui':'');tx=c.done>=HOT?'feito':(c.at&&tg===HOT?'você está aqui':'')}
+    const time=isOut?hm(s.d):hm(s.a),title=isOut?(i?'Saída do hotel':'Saída de Teresina'):s.label+' · '+s.name;
+    const sub=(i?esc(s.city)+' · km '+fk(s.km):'km 0')+(s.hours&&!isOut?' · '+esc(s.hours):'');
+    const tgt=dest(isOut&&i<LAST?S[i+1]:s);
+    return'<div class="stp'+(open?' on':'')+'"><button data-a="open" data-k="'+key+'" aria-expanded="'+open+'"><span class="t">'+time+(s.d&&!isOut&&i!==HOT?'<small>até '+hm(s.d)+'</small>':'')+'</span><span class="k '+(isOut?'start':s.kind)+'">'+IC[isOut?'start':s.kind]+'</span><span><b>'+esc(title)+'</b><span class="sm">'+sub+'</span></span><span class="st '+cl+'">'+tx+'</span></button>'
+      +(open?'<div class="det">'+details(s,i)+'<div class="acts"><a class="bt wz" href="'+wz(tgt)+'" target="_blank" rel="noopener">'+IC.wz+'Waze'+(isOut&&i<LAST?' até '+esc(S[i+1].city):'')+'</a><a class="bt" href="'+gm(tgt)+'" target="_blank" rel="noopener">Google Maps</a>'+(st.sim.on?'':'<button class="bt" data-a="go" data-i="'+i+'">Ir para esta parada</button><button class="bt" data-a="mark" data-i="'+i+'">Marcar como feita</button>')+'</div></div>':'')+'</div>';
+  }).join('');
+  $('v-roteiro').innerHTML='<div class="seg" role="group" aria-label="Dia"><button data-a="day" data-d="1" aria-pressed="'+(d===1)+'">Dia 1 · qui 17/12</button><button data-a="day" data-d="2" aria-pressed="'+(d===2)+'">Dia 2 · sex 18/12</button></div>'
+   +'<p class="sm" style="margin:12px 0 4px">'+(d===1?'Teresina → Serra Talhada · 719 km · ~9h30 ao volante e 2h10 de paradas':'Serra Talhada → Maceió · 419 km · ~5h30 ao volante e 1h05 de paradas')+'. Toque numa parada para ver detalhes e abrir no Waze.</p>'+rows;
+}
+
+/* ---------- tela Mapa ---------- */
+function vMapa(){
+  const c=cur(),s=st.sel>=0?S[st.sel]:null;
+  $('v-mapa').innerHTML='<h2 style="margin-top:4px">Mapa da rota</h2><p class="sm" style="margin:0">Desenho esquemático, sem ruas: funciona sem internet. Toque numa parada.</p><div id="map"></div>'
+   +(s?'<div class="card"><h3>'+esc(s.city)+' · '+esc(s.label)+'</h3><p class="sm" style="margin:0 0 4px">'+esc(s.name)+'</p>'+details(s,st.sel)+'<div class="acts"><a class="bt wz" href="'+wz(dest(s))+'" target="_blank" rel="noopener">'+IC.wz+'Waze</a><a class="bt" href="'+gm(dest(s))+'" target="_blank" rel="noopener">Google Maps</a></div></div>':'');
+  drawMap();
+}
+function drawMap(){
+  const box=$('map');if(!box)return;
+  const W=Math.max(300,box.clientWidth||340),pts=V.map(v=>xy(v.lat,v.lng)),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=36,sc=(W-pad*2)/(x1-x0),H=Math.round((y1-y0)*sc+pad*2+10);
+  const X=x=>pad+(x-x0)*sc,Y=y=>pad+(y1-y)*sc,P=(lat,lng)=>{const q=xy(lat,lng);return[X(q[0]),Y(q[1])]};
+  const c=cur(),p=pos(c),line=pts.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
+  const col={fuel:'#0b6b45',meal:'#d9711a',hotel:'#3d5a99',start:'#262a28',end:'#262a28'};
+  const LB={ter:[-6,-13,'start'],val:[-13,5,'end'],pic:[-13,14,'end'],ara:[0,24,'middle'],sal:[0,24,'middle'],hot:[0,-14,'middle'],arc:[13,5,'start'],gar:[-13,5,'end'],mac:[4,25,'end']};
+  const towns='';
+  const stops=S.map((s,i)=>{const[x,y]=P(s.lat,s.lng),done=i<=c.done,l=LB[s.id];
+    return'<circle class="s" data-a="sel" data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="'+(st.sel===i?11:8)+'" fill="'+(done?col[s.kind]:'#fff')+'" stroke="'+col[s.kind]+'" stroke-width="3.5"/><text x="'+(x+l[0])+'" y="'+(y+l[1])+'" text-anchor="'+l[2]+'">'+esc(s.city==='Valença do Piauí'?'Valença':s.city)+'</text>'}).join('');
+  const[mx,my]=P(p.lat,p.lng);
+  const uf=[['PI',-5.95,-42.15],['PE',-8.85,-38.6],['AL',-9.25,-36.05]].map(u=>{const[x,y]=P(u[1],u[2]);return'<text class="uf" x="'+x+'" y="'+y+'">'+u[0]+'</text>'}).join('');
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa esquemático da rota com as paradas e a sua posição">'+uf
+   +'<polyline points="'+line+'" fill="none" stroke="#262a28" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="'+line+'" fill="none" stroke="#ffc72c" stroke-width="2" stroke-dasharray="7 7" stroke-linejoin="round"/>'
+   +towns+stops
+   +'<circle cx="'+mx+'" cy="'+my+'" r="15" fill="#33ccff" opacity=".28"/><circle cx="'+mx+'" cy="'+my+'" r="8" fill="'+(p.src==='gps'||p.src==='sim'?'#33ccff':'#fff')+'" stroke="#06303d" stroke-width="3"/><text x="'+(mx+14)+'" y="'+(my-12)+'">Você</text></svg>';
+}
+
+/* ---------- tela Infos ---------- */
+function vInfos(){
+  const fuel=S.filter(s=>s.kind==='fuel');
+  $('v-infos').innerHTML=
+   '<h2 style="margin-top:4px">Destino em Maceió</h2><div class="inp"><label for="dest" class="sm">Endereço onde vocês vão ficar (o botão do Waze da chegada usa este endereço)</label><input id="dest" type="text" autocomplete="street-address" placeholder="Rua, número, bairro" value="'+esc(st.dest)+'"><a class="bt wz" id="destWz" href="'+wz(dest(S[LAST]))+'" target="_blank" rel="noopener">'+IC.wz+'Abrir no Waze</a></div>'
+   +'<h2>Emergência</h2><div class="sos">'+SOS.map(s=>'<a href="tel:'+s[0]+'">'+s[0]+'<small>'+s[1]+'</small></a>').join('')+'</div>'
+   +'<div class="card"><ul class="lst"><li><b>Serra Talhada:</b> Hospital São Francisco (particular, 24h) · '+tel('(87) 3831-2142')+'</li><li><b>Serra Talhada:</b> Hospital Eduardo Campos (público, na BR-232) · '+tel('(87) 3929-4100')+'</li><li><b>Garanhuns:</b> Hospital Regional Dom Moura · Av. Simoa Gomes, Heliópolis</li></ul></div>'
+   +'<h2>Postos (só BR ou Shell)</h2><div class="card"><ul class="lst">'+fuel.map(s=>'<li><b>'+esc(s.city)+' · '+esc(s.name)+'</b><br><span class="sm">'+esc(s.addr)+' · '+esc(s.hours)+'</span><div class="acts"><a class="bt wz" href="'+wz(s)+'" target="_blank" rel="noopener">'+IC.wz+'Waze</a><a class="bt" href="'+gm(s)+'" target="_blank" rel="noopener">Google Maps</a></div></li>').join('')+'<li class="sm">Opcional: Posto Petrobras em Araripina, a uns 200 m do almoço. O trecho mais longo sem abastecer tem cerca de 320 km. Confiram a bandeira na bomba e peçam a nota fiscal.</li></ul></div>'
+   +'<h2>Hotel</h2><div class="card"><h3>Felipe Hotel · Serra Talhada</h3>'+details({todo:[],addr:S[HOT].addr,hours:S[HOT].hours,tel:S[HOT].tel,note:'Peçam berço e confirmem a hora do café para sair às 7h.',alt:S[HOT].alt},HOT)+'</div>'
+   +'<h2>Plano B</h2><div class="card">Se a quinta atrasar e vocês passarem por Salgueiro depois das 16h30, durmam lá em vez de seguir no escuro. Na sexta, saiam às 6h com as mesmas paradas: a chegada em Maceió fica perto das 14h.</div>'
+   +'<h2>Sem internet</h2><div class="card">'+(EMB?'O guia funciona sem sinal depois de aberto: abram antes de sair e não fechem a aba. O app do Claude não libera o GPS para páginas, então aqui a posição é estimada.':'Abram o guia uma vez com internet: ele fica guardado no celular e abre mesmo sem sinal. Para ficar como um app, usem “Adicionar à tela inicial” no menu do navegador. O GPS funciona sem internet.')+' O Waze precisa de internet para traçar a rota; sem sinal, usem o Google Maps com os mapas offline baixados.</div>'
+   +'<h2>Testar e recomeçar</h2><div class="acts"><button class="bt" data-a="sim">'+(st.sim.on?'Sair do teste':'Testar o guia')+'</button><button class="bt gh" data-a="reset">'+(resetArm?'Toque de novo para apagar o progresso':'Recomeçar o guia')+'</button></div>'
+   +'<p class="foot">Distâncias e tempos com trânsito normal. Locais e horários consultados no Google Maps em 16/12/2026; confirmem por telefone.</p>';
+}
+
+/* ---------- chrome, ações e eventos ---------- */
+function chrome(){
+  $('clock').textContent=hm(now());
+  const g=$('cGps'),gs=st.sim.on?['sim','Simulação']:{off:['','GPS desligado'],pedindo:['','GPS: aguardando'],ativo:['ok','GPS ativo'],bloqueado:['no','GPS bloqueado aqui'],'sem sinal':['no','GPS sem sinal'],indisponível:['no','GPS indisponível']}[gps.status]||['',''];
+  g.className='chip '+gs[0];g.innerHTML='<i></i>'+gs[1];
+  const on=navigator.onLine;$('cNet').className='chip '+(on?'ok':'no');$('cNet').innerHTML='<i></i>'+(on?'Online':'Sem internet: o guia segue funcionando');
+  $('cSim').textContent=st.sim.on?'Sair do teste':'Testar o guia';$('cSim').className='chip'+(st.sim.on?' sim':'');
+  $('simbar').hidden=!st.sim.on;
+  const w=$('cWake');if(w){w.textContent=wl?'Tela ligada':'Manter tela ligada';w.className='chip'+(wl?' ok':'');if(!('wakeLock' in navigator))w.hidden=true}
+  $('simkm').value=st.sim.km;$('simdel').value=st.sim.delay;
+  $('simkmv').textContent='km '+fk(st.sim.km);$('simdelv').textContent=(st.sim.delay>0?'+':'')+st.sim.delay+' min';
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+tab);
+}
+function render(){
+  chrome();
+  ({agora:vAgora,roteiro:vRoteiro,mapa:vMapa,infos:vInfos})[tab]();
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',4000)}
+function act(a,el){
+  const c=cur(),tg=tgOf(c),s=S[tg],n=Date.now();
+  if(a==='tab'){tab=el.dataset.t;history.replaceState(null,'','#'+tab);window.scrollTo(0,0)}
+  else if(a==='dep'){if(st.sim.on)st.sim.km=Math.min(TOTAL,s.km+2);else{st.depT[s.id]=n;st.done=tg;st.at=false}toast('Boa viagem até '+S[Math.min(tg+1,LAST)].city+'!')}
+  else if(a==='arr'){if(st.sim.on)st.sim.km=s.km;else{st.at=true;st.arrT[s.id]=n}toast('Chegada em '+s.city+' marcada.')}
+  else if(a==='undo'){if(st.sim.on)st.sim.km=Math.max(0,s.km-5);else if(st.at&&tg>0)st.at=false;else if(st.done>=0){st.done--;st.at=true}}
+  else if(a==='go'){const i=+el.dataset.i;st.done=i-1;st.at=!i;tab='agora'}
+  else if(a==='mark'){const i=+el.dataset.i;st.done=Math.min(i,LAST-1);st.at=i===LAST;if(i===LAST)st.done=LAST-1}
+  else if(a==='open'){st.open=st.open===el.dataset.k?'':el.dataset.k}
+  else if(a==='day'){st.day=+el.dataset.d;st.open=''}
+  else if(a==='sel'){st.sel=+el.dataset.i}
+  else if(a==='gps'){startGPS();st.gpsWanted=true}
+  else if(a==='sim'){if(st.sim.on)st.sim.on=false;else{const k=pos({done:st.done,at:st.at}).km;st.sim.on=true;st.sim.km=Math.max(0,Math.round(k));toast('Modo de teste: arraste a barra amarela.')}}
+  else if(a==='wake'){st.wake=!wl;wake(st.wake)}
+  else if(a==='skip'){const pk=pos(c).km;let j=st.done;S.forEach((x,i)=>{if(x.km<pk-R)j=i});st.done=Math.min(j,LAST-1);st.at=false;gps.passed=-1}
+  else if(a==='simprev'||a==='simnext'){const k=st.sim.km,list=S.map(x=>x.km);st.sim.km=a==='simnext'?(list.find(x=>x>k+R)??TOTAL):([...list].reverse().find(x=>x<k-R)??0)}
+  else if(a==='reset'){if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(tab==='infos')render()},5000);return}resetArm=false;const d=st.dest;st={...st,done:-1,at:true,arrT:{},depT:{},checks:{},sim:{on:false,km:0,delay:0},open:'',sel:-1,dest:d};toast('Progresso apagado.')}
+  save();render();
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;e.preventDefault();act(el.dataset.a,el)});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.c;if(k){st.checks[k]=e.target.checked;save()}});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='simkm'){st.sim.km=+t.value;save();render()}
+  else if(t.id==='simdel'){st.sim.delay=+t.value;save();render()}
+  else if(t.id==='dest'){st.dest=t.value;save();const a=$('destWz');if(a)a.href=wz(dest(S[LAST]))}
+});
+addEventListener('online',chrome);addEventListener('offline',chrome);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['agora','roteiro','mapa','infos'].includes(h)&&h!==tab){tab=h;render()}});
+addEventListener('resize',()=>{if(tab==='mapa')drawMap()});
+
+async function wake(on){try{if(on){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;chrome()})}else{await wl?.release();wl=null}}catch(e){wl=null;if(on)toast('Este navegador não deixou manter a tela ligada.')}chrome()}
+document.addEventListener('visibilitychange',()=>{if(st.wake&&document.visibilityState==='visible'&&!wl)wake(true)});
+
+/* ---------- GPS ---------- */
+function startGPS(){
+  if(!('geolocation' in navigator)){gps.status='indisponível';render();return}
+  gps.status='pedindo';
+  try{
+    gps.watch=navigator.geolocation.watchPosition(p=>{
+      gps.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};gps.status='ativo';autoGPS();if(tab!=='infos')render();else chrome();
+    },err=>{gps.status=err&&err.code===1?'bloqueado':'sem sinal';if(tab!=='infos')render();else chrome()},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
+  }catch(e){gps.status='bloqueado'}
+}
+function autoGPS(){
+  if(st.sim.on||!gps.pos)return;
+  const tg=tgOf({done:st.done,at:st.at}),s=S[tg],d=hav(gps.pos,s),pr=project(gps.pos.lat,gps.pos.lng);
+  gps.passed=!st.at&&pr.km>s.km+8?tg:-1;
+  if(!st.at&&d<R){st.at=true;st.arrT[s.id]=Date.now();save();toast('Você chegou: '+s.city+' · '+s.name)}
+  else if(st.at&&tg<LAST&&d>3&&pr.km>s.km+(tg?1:10)){st.depT[s.id]=Date.now();st.done=tg;st.at=false;save();toast('Seguindo para '+S[tg+1].city)}
+}
+
+/* ---------- início ---------- */
+function start(d){
+  load();
+  if(d&&typeof d==='object'&&'done' in d)st={...st,...d};
+  const h=location.hash.slice(1);if(['agora','roteiro','mapa','infos'].includes(h))tab=h;
+  if(st.gpsWanted)startGPS();
+  else navigator.permissions?.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&gps.status==='off')startGPS()}).catch(()=>{});
+  if(!EMB&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  render();
+  setInterval(()=>{if(tab==='infos')chrome();else render()},20000);
+}
+window.claude?.hot?.snapshot?.(()=>st);
+const H=window.claude?.hot;
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
